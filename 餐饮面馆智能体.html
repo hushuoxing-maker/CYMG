@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+    <title>面馆·餐饮智能体 | 门头设计AI</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{
+            font-family:'PingFang SC','Microsoft YaHei',sans-serif;
+            background:linear-gradient(160deg,#1a1a2e 0%,#16213e 30%,#0f3460 60%,#1a1a2e 100%);
+            min-height:100vh;padding:25px 20px;display:flex;flex-direction:column;align-items:center;
+            position:relative;overflow-x:hidden;
+        }
+        body::before{
+            content:'';position:fixed;top:0;left:0;width:100%;height:100%;
+            background:radial-gradient(circle at 20% 30%,rgba(255,180,50,0.06) 0%,transparent 50%),
+                       radial-gradient(circle at 80% 70%,rgba(180,130,255,0.06) 0%,transparent 50%),
+                       radial-gradient(circle at 50% 50%,rgba(255,100,150,0.04) 0%,transparent 60%);
+            pointer-events:none;z-index:0;
+        }
+        .header{
+            text-align:center;margin-bottom:22px;position:relative;z-index:1;
+            background:linear-gradient(135deg,rgba(20,20,40,0.85),rgba(30,20,50,0.85));
+            backdrop-filter:blur(15px);border:1px solid rgba(255,200,100,0.25);
+            border-radius:20px;padding:18px 30px;
+            box-shadow:0 10px 40px rgba(0,0,0,0.5),0 0 40px rgba(255,150,50,0.08) inset;
+        }
+        .header h1{
+            font-size:2rem;font-weight:700;
+            background:linear-gradient(135deg,#ffb347,#ff6b9d,#c084fc);
+            -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+            background-clip:text;letter-spacing:2px;margin-bottom:4px;
+        }
+        .header p{color:#b8b8d0;font-size:0.9rem;font-weight:500;letter-spacing:1px}
+        .main-layout{display:flex;gap:18px;width:100%;max-width:1400px;align-items:flex-start;position:relative;z-index:1}
+        .left-panel{
+            flex:1;max-width:650px;
+            background:rgba(18,18,40,0.75);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+            border-radius:24px;padding:25px 22px;
+            box-shadow:0 20px 50px rgba(0,0,0,0.5),0 0 0 1px rgba(255,180,80,0.2) inset;
+            border:1px solid rgba(255,200,120,0.2);
+            position:sticky;top:20px;max-height:92vh;overflow-y:auto;
+        }
+        .left-panel::-webkit-scrollbar{width:4px}
+        .left-panel::-webkit-scrollbar-thumb{background:rgba(255,180,80,0.3);border-radius:8px}
+        .right-panel{
+            flex:1.3;
+            background:rgba(18,18,40,0.75);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+            border-radius:24px;padding:25px 22px;
+            box-shadow:0 20px 50px rgba(0,0,0,0.5),0 0 0 1px rgba(255,180,80,0.2) inset;
+            border:1px solid rgba(255,200,120,0.2);
+            display:flex;flex-direction:column;min-height:600px;max-height:92vh;
+        }
+        .right-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-shrink:0}
+        .right-header h3{font-size:1.1rem;font-weight:700;color:#e0d0f0}
+        .stats-badge{
+            background:rgba(255,180,80,0.15);color:#ffb347;
+            font-size:0.75rem;padding:6px 14px;border-radius:18px;font-weight:600;
+            border:1px solid rgba(255,180,80,0.3);
+        }
+        .brand-row{
+            display:flex;align-items:center;gap:10px;margin-bottom:10px;
+            background:rgba(25,25,50,0.7);border-radius:14px;padding:6px 6px 6px 18px;
+            backdrop-filter:blur(8px);border:1px solid rgba(255,200,120,0.2);
+        }
+        .brand-row label{font-weight:600;color:#c0b0d0;white-space:nowrap;font-size:0.85rem}
+        .brand-row input{
+            flex:1;border:none;background:transparent;font-size:0.95rem;
+            padding:11px 4px;outline:none;color:#e8e0f0;font-weight:500;
+        }
+        .brand-row input::placeholder{color:#6a6a8a}
+        .subtitle-row{
+            display:flex;align-items:center;gap:10px;margin-bottom:14px;
+            background:rgba(25,25,50,0.7);border-radius:14px;padding:6px 6px 6px 18px;
+            backdrop-filter:blur(8px);border:1px solid rgba(255,200,120,0.2);
+        }
+        .subtitle-row label{font-weight:600;color:#c0b0d0;white-space:nowrap;font-size:0.85rem}
+        .subtitle-row input{
+            flex:1;border:none;background:transparent;font-size:0.9rem;
+            padding:11px 4px;outline:none;color:#e8e0f0;
+        }
+        .subtitle-row input::placeholder{color:#6a6a8a}
+        .category-section{margin-bottom:16px}
+        .section-title{
+            font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;
+            color:#c0b0d0;margin-bottom:8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+        }
+        .section-title span{
+            background:rgba(255,180,80,0.15);padding:2px 8px;border-radius:12px;
+            font-size:0.62rem;color:#ffb347;border:1px solid rgba(255,180,80,0.2);
+        }
+        .industry-block{margin-bottom:10px}
+        .industry-label{
+            display:inline-block;font-weight:700;font-size:0.72rem;
+            color:#d0c0e0;background:rgba(180,140,220,0.15);
+            padding:3px 10px;border-radius:12px;margin-bottom:5px;
+            border:1px solid rgba(180,140,220,0.2);
+        }
+        .sub-btn-group{display:flex;flex-wrap:wrap;gap:5px;margin-left:2px}
+        .style-btn-group{display:flex;flex-wrap:wrap;gap:5px;max-height:300px;overflow-y:auto;padding:4px}
+        .style-btn-group::-webkit-scrollbar{width:4px}
+        .style-btn-group::-webkit-scrollbar-thumb{background:rgba(255,180,80,0.3);border-radius:8px}
+
+        /* 折叠面板 */
+        .accordion-cat{
+            background:rgba(255,180,80,0.1);border:1px solid rgba(255,180,80,0.2);
+            border-radius:12px;padding:8px 12px;margin-bottom:8px;cursor:pointer;
+            display:flex;align-items:center;justify-content:space-between;
+            transition:all 0.3s ease;color:#e0d0f0;font-weight:600;font-size:0.85rem;
+            user-select:none;
+        }
+        .accordion-cat:hover{background:rgba(255,180,80,0.2);border-color:rgba(255,180,80,0.4);}
+        .accordion-cat::after{content:'▼';font-size:0.7rem;transition:transform 0.3s ease;color:#ffb347;}
+        .accordion-cat.open::after{transform:rotate(-180deg);}
+        .accordion-content{
+            max-height:0;overflow:hidden;transition:max-height 0.4s ease;
+            display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;
+        }
+        .accordion-content.open{max-height:500px;}
+
+        .option-btn{
+            padding:5px 11px;border-radius:20px;
+            border:1px solid rgba(255,200,150,0.3);
+            background:rgba(30,25,50,0.7);backdrop-filter:blur(6px);
+            font-size:0.73rem;font-weight:500;color:#c0b0d0;cursor:pointer;
+            transition:all 0.25s ease;white-space:nowrap;
+            display:inline-flex;align-items:center;gap:3px;
+            box-shadow:0 2px 8px rgba(0,0,0,0.3);
+        }
+        .option-btn:hover{
+            background:rgba(255,180,80,0.12);border-color:rgba(255,180,80,0.5);
+            box-shadow:0 4px 15px rgba(255,150,50,0.15);color:#e0d0f0;
+        }
+        .option-btn.selected{
+            background:linear-gradient(135deg,#ff8c42,#c084fc);
+            color:white;border-color:transparent;font-weight:600;
+            box-shadow:0 6px 20px rgba(255,140,66,0.4),0 0 20px rgba(192,132,252,0.3);
+        }
+        .generate-btn{
+            width:100%;margin-top:14px;padding:14px;border-radius:40px;
+            background:linear-gradient(135deg,#ff8c42,#c084fc);
+            border:none;color:white;font-size:1.05rem;font-weight:700;
+            letter-spacing:2px;cursor:pointer;transition:0.3s;
+            box-shadow:0 10px 30px rgba(255,140,66,0.35),0 0 30px rgba(192,132,252,0.25);
+            position:relative;overflow:hidden;
+        }
+        .generate-btn::before{
+            content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;
+            background:radial-gradient(circle,rgba(255,255,255,0.15),transparent);
+            animation:shimmer 3s infinite;
+        }
+        @keyframes shimmer{0%{transform:translate(-50%,-50%) rotate(0deg)}100%{transform:translate(-50%,-50%) rotate(360deg)}}
+        .generate-btn:hover{
+            filter:brightness(1.1);transform:translateY(-2px);
+            box-shadow:0 14px 40px rgba(255,140,66,0.5),0 0 40px rgba(192,132,252,0.35);
+        }
+        .generate-btn:disabled{opacity:0.5;transform:none;pointer-events:none}
+        .result-grid{flex:1;overflow-y:auto;padding-right:4px;display:flex;flex-direction:column;gap:10px}
+        .result-grid::-webkit-scrollbar{width:4px}
+        .result-grid::-webkit-scrollbar-thumb{background:rgba(255,180,80,0.3);border-radius:8px}
+        .card{
+            background:rgba(25,22,45,0.85);backdrop-filter:blur(10px);
+            border-radius:14px;padding:14px;
+            border:1px solid rgba(255,200,120,0.2);
+            transition:0.3s;display:flex;flex-direction:column;gap:8px;
+            box-shadow:0 4px 15px rgba(0,0,0,0.3);
+        }
+        .card:hover{
+            border-color:rgba(255,180,80,0.5);
+            box-shadow:0 8px 25px rgba(255,150,50,0.2),0 0 20px rgba(192,132,252,0.1);
+        }
+        .card-header{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+        .card-number{
+            background:linear-gradient(135deg,#ff8c42,#c084fc);
+            color:white;width:26px;height:26px;border-radius:50%;
+            display:flex;align-items:center;justify-content:center;
+            font-weight:700;font-size:0.72rem;
+            box-shadow:0 2px 10px rgba(255,140,66,0.3);
+        }
+        .card-badge{
+            background:rgba(255,180,80,0.12);color:#ffb347;
+            font-size:0.65rem;padding:2px 7px;border-radius:8px;
+            font-weight:600;border:1px solid rgba(255,180,80,0.2);
+        }
+        .card-badge.green{
+            background:rgba(100,220,180,0.12);color:#64dcb4;
+            border:1px solid rgba(100,220,180,0.2);
+        }
+        .prompt-text{
+            font-size:0.78rem;line-height:1.55;color:#d0c8e0;
+            white-space:pre-wrap;word-break:break-word;
+            background:rgba(20,18,35,0.5);padding:10px;border-radius:10px;
+            border:1px solid rgba(255,200,120,0.08);
+        }
+        .copy-btn{
+            align-self:flex-end;
+            background:linear-gradient(135deg,rgba(255,140,66,0.8),rgba(192,132,252,0.8));
+            border:1px solid rgba(255,200,150,0.3);color:white;
+            padding:6px 12px;border-radius:18px;font-weight:600;
+            font-size:0.72rem;cursor:pointer;transition:0.2s;
+        }
+        .copy-btn:hover{transform:scale(1.04);box-shadow:0 4px 15px rgba(255,140,66,0.3)}
+        .copy-btn.copied{background:rgba(100,180,160,0.6);pointer-events:none}
+        .empty-state{text-align:center;padding:50px 20px;color:#8a8aaa}
+        select{
+            width:100%;padding:10px 14px;border-radius:22px;
+            border:1px solid rgba(255,200,120,0.25);
+            background:rgba(25,22,45,0.8);font-size:0.82rem;
+            color:#d0c8e0;outline:none;appearance:none;
+            background-image:url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffb347' stroke-width='2'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat:no-repeat;background-position:right 12px center;
+            cursor:pointer;
+        }
+        select option{background:#1a1a2e;color:#d0c8e0}
+        .other-textarea{
+            width:100%;padding:10px 14px;border-radius:14px;
+            border:1px solid rgba(255,200,120,0.25);
+            background:rgba(25,22,45,0.8);font-size:0.82rem;
+            color:#d0c8e0;outline:none;resize:vertical;min-height:70px;font-family:inherit;
+        }
+        .other-textarea::placeholder{color:#6a6a8a}
+        .other-textarea:focus{border-color:rgba(255,180,80,0.5);box-shadow:0 0 15px rgba(255,150,50,0.1)}
+        .font-container{max-height:250px;overflow-y:auto;padding:4px;border:1px solid rgba(255,200,120,0.15);border-radius:12px}
+        .font-container::-webkit-scrollbar{width:4px}
+        .font-container::-webkit-scrollbar-thumb{background:rgba(255,180,80,0.3);border-radius:8px}
+        @media(max-width:900px){.main-layout{flex-direction:column}.left-panel{max-width:100%;position:static;max-height:none}.right-panel{flex:1;min-height:400px}}
+    </style>
+</head>
+<body>
+<div class="header">
+    <h1>🍜 面馆·餐饮智能体</h1>
+    <p>专注面馆 · 折叠风格 · 全维度门头设计 · 200+字体 · 28种布局</p>
+</div>
+
+<div class="main-layout">
+    <div class="left-panel">
+        <div class="brand-row"><label>🏷️ 品牌</label><input id="brandInput" type="text" placeholder="面馆品牌名称（必填）"></div>
+        <div class="subtitle-row"><label>📝 副标题</label><input id="subtitleInput" type="text" placeholder="例如：始于1998 / 手工拉面"></div>
+
+        <!-- 行业分类：仅保留面馆品类 -->
+        <div class="category-section"><div class="section-title">🍜 面馆品类 <span>多选</span></div><div id="industryContainer"></div></div>
+
+        <!-- 门头风格：折叠面板（保留全风格） -->
+        <div class="category-section"><div class="section-title">🎨 门头风格/样式 <span>多选</span></div>
+            <div id="styleAccordion"></div>
+        </div>
+
+        <div class="category-section"><div class="section-title">🎭 异形门头分类 <span>多选</span></div><div id="shapeContainer"></div></div>
+        <div class="category-section"><div class="section-title">🧱 门头材质系统 <span>多选</span></div><div id="materialContainer"></div></div>
+        <div class="category-section"><div class="section-title">🔤 招牌文字字体材质 <span>多选</span></div><div id="fontMaterialContainer"></div></div>
+        <div class="category-section"><div class="section-title">🔠 门头字体选择 <span>多选</span></div><div class="font-container" id="fontContainer"></div></div>
+        <div class="category-section"><div class="section-title">🎨 颜色选择 <span>多选</span></div><div id="colorContainer" class="style-btn-group"></div></div>
+
+        <div class="category-section"><div class="section-title">📐 门头布局 <span>可选</span></div>
+            <div class="style-btn-group" id="layoutGroup">
+                <button class="option-btn" data-value="单开间门头">🚪单开间</button><button class="option-btn" data-value="双开间门头">🚪🚪双开间</button><button class="option-btn" data-value="三开间门头">🚪🚪🚪三开间</button><button class="option-btn" data-value="横向超宽">📏横向超宽</button><button class="option-btn" data-value="竖向">📐竖向</button><button class="option-btn" data-value="多层">📚多层</button><button class="option-btn" data-value="叠加">🪜叠加</button>
+                <button class="option-btn" data-value="单门头布局">🚪单门头</button><button class="option-btn" data-value="双门头布局">🚪🚪双门头</button><button class="option-btn" data-value="三门头布局">🚪🚪🚪三门头</button><button class="option-btn" data-value="转角门头布局">↗️转角门头</button><button class="option-btn" data-value="L型门头布局">🔲L型门头</button><button class="option-btn" data-value="U型门头布局">🔳U型门头</button><button class="option-btn" data-value="弧形门头布局">🌈弧形门头</button><button class="option-btn" data-value="圆弧门头布局">⭕圆弧门头</button><button class="option-btn" data-value="包柱门头布局">🏛️包柱门头</button><button class="option-btn" data-value="独立门楼布局">🏯独立门楼</button><button class="option-btn" data-value="商场档口布局">🛍️商场档口</button><button class="option-btn" data-value="商业街门头布局">🏘️商业街门头</button><button class="option-btn" data-value="集装箱门头布局">📦集装箱门头</button><button class="option-btn" data-value="文旅街区门头布局">🎭文旅街区</button><button class="option-btn" data-value="景区门头布局">🏞️景区门头</button><button class="option-btn" data-value="社区底商门头布局">🏠社区底商</button><button class="option-btn" data-value="写字楼底商布局">🏢写字楼底商</button><button class="option-btn" data-value="沿街商铺布局">🛒沿街商铺</button><button class="option-btn" data-value="综合体门头布局">🏬综合体门头</button><button class="option-btn" data-value="超宽门头布局">📏超宽门头</button><button class="option-btn" data-value="超高门头布局">📐超高门头</button>
+            </div>
+        </div>
+
+        <div class="category-section"><div class="section-title">🏢 门头层数 <span>可选</span></div>
+            <div class="style-btn-group" id="layerGroup"><button class="option-btn" data-value="一层">1️⃣一层</button><button class="option-btn" data-value="二层">2️⃣二层</button><button class="option-btn" data-value="三层">3️⃣三层</button><button class="option-btn" data-value="四层">4️⃣四层</button><button class="option-btn" data-value="五层">5️⃣五层</button><button class="option-btn" data-value="六层">6️⃣六层</button></div>
+        </div>
+        <div class="category-section"><div class="section-title">🌗 时间场景 <span>可选</span></div>
+            <div class="style-btn-group" id="timeGroup"><button class="option-btn" data-value="白天">☀️白天</button><button class="option-btn" data-value="黑夜">🌙黑夜</button></div>
+        </div>
+        <div class="category-section"><div class="section-title">📍 商圈环境</div>
+            <select id="districtSelect"><option value="不限">🌐不限（随机匹配）</option><option value="高端购物中心">高端购物中心</option><option value="临街独立商铺">临街独立商铺</option><option value="步行街">步行街</option><option value="社区底商">社区底商</option><option value="百货商场一层">百货商场一层</option><option value="艺术园区">艺术园区</option><option value="交通枢纽">交通枢纽</option><option value="地下商业街">地下商业街</option></select>
+        </div>
+        <div class="category-section"><div class="section-title">💬 其他需求描述</div><textarea id="otherInput" class="other-textarea" placeholder="例如：需要展示手工拉面过程 / 突出老字号感"></textarea></div>
+        <button class="generate-btn" id="generateBtn">⚡ 生成20组结构化提示词</button>
+    </div>
+
+    <div class="right-panel">
+        <div class="right-header"><h3>📋 面馆门头方案</h3><span class="stats-badge" id="statsBadge">点击生成</span></div>
+        <div class="result-grid" id="resultsGrid"><div class="empty-state">👈 选择品类与风格，点击生成</div></div>
+    </div>
+</div>
+
+<script>
+(function() {
+// ========== 行业数据：仅保留面馆相关品类 ==========
+const noodleCategories = {
+    '🍜 兰州牛肉面体系': ['兰州牛肉面','兰州清汤牛肉面','兰州牛肉拉面','兰州牛大碗','金城牛肉面','牛杂牛肉面','红烧牛肉面','清真牛肉面','牛骨汤面','牛腱子面','牛腩面','牛筋面','牛杂面','牛肉宽面','牛肉细面','韭叶面','毛细面','三细面','二细面','荞麦棱子面'],
+    '🍜 山西面馆体系': ['刀削面','剔尖面','擦尖面','猫耳朵面','拨鱼儿','河捞面','莜面','莜面栲栳栳','焖面','打卤面','剔尖打卤面','番茄刀削面','牛肉刀削面','羊肉刀削面','炸酱刀削面','过油肉面','山西打卤面','饸饹面','羊汤面','豆角焖面'],
+    '🍜 陕西面馆体系': ['biangbiang面','油泼面','岐山臊子面','扯面','裤带面','菠菜面','杨凌蘸水面','棍棍面','摆汤面','棋子面','浆水面','酸汤面','拨刀面','麻食面','搓鱼面','旗花面','烩麻食','羊肉面','肉丁面','哨子面','合阳踅面','户县软面','韩城大刀面','关中扯面','宝鸡臊子面'],
+    '🍜 河南面馆体系': ['河南烩面','羊肉烩面','三鲜烩面','滋补烩面','牛肉烩面','郏县饸饹面','浆面条','捞面条','卤面','蒸卤面','豆角焖面','开封羊肉面','新野板面','牛肉板面','羊肉板面','安徽板面','河北板面','驴肉面','大骨汤面'],
+    '🍜 湖北面馆体系': ['武汉热干面','三鲜热干面','牛肉热干面','襄阳牛肉面','红油牛肉面','宜昌凉虾面','豆丝面','牛杂面','排骨面','财鱼面','黄陂三鲜面'],
+    '🍜 四川面馆体系': ['担担面','宜宾燃面','重庆小面','肥肠面','豌杂面','牛肉小面','排骨面','杂酱面','红烧牛肉面','酸辣面','铺盖面','姜鸭面','口蘑面','鸡杂面','凉面','麻辣面','素椒杂酱面','甜水面','棍棍面','自贡跳水面'],
+    '🍜 重庆面馆体系': ['重庆小面','豌杂面','牛肉面','肥肠面','排骨面','杂酱面','酸菜肉丝面','鸡杂面','麻辣小面','凉面','红烧牛肉面','老麻抄手面','豌豆杂酱面'],
+    '🍜 江苏面馆体系': ['奥灶面','锅盖面','阳春面','苏式汤面','红汤面','白汤面','爆鱼面','三虾面','枫镇大肉面','鳝丝面','大排面','雪菜肉丝面','腰花面','焖肉面','虾仁面','河虾面','葱油拌面'],
+    '🍜 浙江面馆体系': ['片儿川','杭州拌川','虾爆鳝面','黄鱼面','海鲜面','雪菜笋丝面','大排面','牛蛙面','黄鳝面','传统汤面'],
+    '🍜 上海面馆体系': ['葱油拌面','阳春面','大肠面','辣肉面','雪菜肉丝面','黄鱼面','大排面','爆鱼面','本帮汤面','熏鱼面'],
+    '🍜 福建面馆体系': ['福州线面','沙县拌面','拌面扁肉','兴化米粉','海鲜面','炒面线','面线糊','卤面','蚵仔面线','闽南面线'],
+    '🍜 广东面馆体系': ['云吞面','竹升面','鲜虾云吞面','牛腩面','牛杂面','猪手面','叉烧面','烧鹅面','鲍鱼面','鲜虾面','广式汤面','潮汕粿条面'],
+    '🍜 广西面馆体系': ['桂林米粉','柳州螺蛳粉','南宁老友粉','生榨米粉','卷筒粉','牛腩粉','酸辣粉','河池煮粉'],
+    '🍜 云南面馆体系': ['过桥米线','小锅米线','豆花米线','凉米线','鳝鱼米线','砂锅米线','牛肉米线','杂酱米线'],
+    '🍜 东北面馆体系': ['延吉冷面','朝鲜冷面','牛肉冷面','狗肉冷面','荞麦冷面','大冷面','打卤面','老式炸酱面'],
+    '🍜 新疆面馆体系': ['新疆拌面','过油肉拌面','丁丁炒面','碎肉面','拉条子','羊肉拌面','大盘鸡拌面','手工拉条子'],
+    '🍜 国际面馆体系': ['日式拉面','博多拉面','豚骨拉面','味增拉面','酱油拉面','乌冬面','荞麦面','韩式冷面','韩式炸酱面','越南河粉','泰式炒面','意大利面','海鲜意面','肉酱意面','奶油意面','墨鱼汁意面'],
+    '🍜 连锁/特色面馆': ['兰州牛肉面连锁','重庆小面连锁','热干面连锁','刀削面连锁','面馆快餐连锁','社区面馆','商场面馆','24小时面馆','深夜面馆','网红面馆'],
+    '🍜 湖南粉面馆': ['长沙米粉','常德牛肉粉','衡阳鱼粉','湘潭原汤粉','邵阳米粉','岳阳米粉','郴州鱼粉','永州喝螺粉','怀化鸭肉粉','娄底米粉','湘西米粉','吉首牛肉粉','张家界三下锅粉','益阳麻辣牛肉粉'],
+    '🍜 江西粉面馆': ['南昌拌粉','南昌炒粉','九江炒粉','景德镇冷粉','赣州薯粉','吉安炒粉','上饶烫粉','抚州泡粉','宜春扎粉','新余腌粉','萍乡炒粉','鹰潭牛肉粉','江西拌粉','江西黄元米果粉']
+};
+
+function renderNoodleIndustry() {
+    const container = document.getElementById('industryContainer');
+    container.innerHTML = '';
+    Object.entries(noodleCategories).forEach(([subCat, items]) => {
+        const catDiv = document.createElement('div');
+        catDiv.className = 'industry-block';
+        const label = document.createElement('span');
+        label.className = 'industry-label';
+        label.textContent = subCat;
+        catDiv.appendChild(label);
+        const wrap = document.createElement('div');
+        wrap.className = 'sub-btn-group';
+        items.forEach(item => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.setAttribute('data-value', item);
+            btn.setAttribute('data-parent', subCat);
+            btn.textContent = item;
+            wrap.appendChild(btn);
+        });
+        catDiv.appendChild(wrap);
+        container.appendChild(catDiv);
+    });
+}
+
+// ========== 风格折叠数据（全部保留） ==========
+const styleCategories = {
+    '现代风格': ['现代简约风','现代极简风','现代轻奢风','现代高级灰风','现代商务风','现代时尚风','现代艺术风','现代国际风','现代品牌风','现代旗舰店风','现代都市风','现代自然风','现代生态风','现代绿色环保风'],
+    '科技风格': ['AI科技风','数字科技风','智能科技风','互联网科技风','赛博科技风','未来科技风','电竞科技风','元宇宙风','全息科技风','宇宙探索风','新能源科技风','工业科技风'],
+    '新中式风格': ['新中式极简风','新中式轻奢风','新中式禅意风','新中式雅奢风','新中式国潮风','新中式东方美学风','新中式庭院风','新中式茶文化风','新中式书院风','新中式会所风','新中式文旅风'],
+    '中式传统风格': ['汉唐风','宋式风','明式风','清式风','徽派风','晋派风','京派风','岭南风','江南风','皇家宫廷风','古典园林风','牌坊古建风','老字号风','国医馆风','茶楼风'],
+    '国潮风格': ['国潮经典风','国潮复古风','国潮未来风','国潮赛博风','国潮插画风','国潮动漫风','国潮神话风','国潮敦煌风','国潮山海经风','国潮醒狮风','国潮夜市风','国潮市集风'],
+    '工业风格': ['工业复古风','工业机械风','工业仓库风','工业铁艺风','工业金属风','工业水泥风','工业红砖风','工业蒸汽朋克风','工业制造风','工业汽车风'],
+    '复古风格': ['中式复古风','民国复古风','港风复古风','欧式复古风','美式复古风','怀旧复古风','老上海风','老街风','老字号风','供销社风','胶片电影风'],
+    '欧式风格': ['欧式古典风','欧式宫廷风','欧式轻奢风','欧式雕花风','欧式艺术风','欧式庄园风','欧式城堡风','欧式酒店风'],
+    '法式风格': ['法式轻奢风','法式奶油风','法式浪漫风','法式宫廷风','法式优雅风','法式艺术风','法式精品店风'],
+    '美式风格': ['美式复古风','美式乡村风','美式工业风','美式西部风','美式牛仔风','美式餐吧风','美式汽车文化风'],
+    '北欧风格': ['北欧极简风','北欧原木风','北欧自然风','北欧轻奢风','北欧生活方式风'],
+    '日式风格': ['日式极简风','日式原木风','日式侘寂风','日式禅意风','日式庭院风','日式居酒屋风','日式温泉风'],
+    '韩系风格': ['韩式简约风','韩式轻奢风','韩式咖啡馆风','韩式烘焙风','韩式潮流风','韩式美容风'],
+    '异域风格': ['地中海风','东南亚风','泰式风','越南风','摩洛哥风','阿拉伯风','土耳其风','墨西哥风'],
+    '轻奢风格': ['现代轻奢风','意式轻奢风','法式轻奢风','新中式轻奢风','高端会所风','精品酒店风','奢侈品风'],
+    '潮流网红风格': ['多巴胺风','孟菲斯风','马卡龙风','糖果色风','潮玩风','二次元风','IP主题风','打卡风','网红风'],
+    '夜经济风格': ['霓虹灯风','酒吧风','清吧风','音乐餐吧风','LiveHouse风','夜市风','市集风','裸眼3D风','灯光艺术风'],
+    '文旅风格': ['古镇风','景区风','民宿风','山野风','露营风','田园风','非遗文化风','文创园风','艺术街区风'],
+    '行业专属风格': ['餐饮品牌风','茶饮品牌风','咖啡品牌风','医疗健康风','医美风','教育培训风','汽车服务风','健身运动风','宠物风','母婴风','金融商务风','地产营销中心风'],
+    '商业连锁品牌风格': ['连锁品牌标准风','国际品牌风','品牌旗舰店风','品牌体验店风','品牌形象店风','城市首店风','商场店风','商业综合体风']
+};
+
+function renderStyleAccordion() {
+    const container = document.getElementById('styleAccordion');
+    if (!container) return;
+    container.innerHTML = '';
+    Object.entries(styleCategories).forEach(([cat, items]) => {
+        const catDiv = document.createElement('div');
+        catDiv.className = 'accordion-cat';
+        catDiv.textContent = cat;
+        const contentDiv = document.createElement('div');
+        contentDiv.className = 'accordion-content';
+        items.forEach(item => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.setAttribute('data-value', item);
+            btn.textContent = item;
+            contentDiv.appendChild(btn);
+        });
+        container.appendChild(catDiv);
+        container.appendChild(contentDiv);
+        catDiv.addEventListener('click', function() {
+            this.classList.toggle('open');
+            contentDiv.classList.toggle('open');
+        });
+    });
+}
+
+// ========== 其他分组（材质/字体/颜色/布局等） ==========
+const shapeGroups = [
+    { cat:'📐常见', items:['圆形门头','半圆拱形门头','波浪曲线门头','不规则切角门头','三角结构门头','梯形门头','弧面包裹门头','悬浮门头','几何拼接门头','破碎结构门头','镂空切割门头','折纸结构门头','立体穿插门头','流线型门头','UFO飞船型门头','洞穴感门头','山体感门头','云朵轮廓门头','水滴造型门头','胶囊造型门头','巨型盒子结构门头'] },
+    { cat:'🏗️立体', items:['外凸结构','内凹结构','包裹式结构','悬挑式结构','多层穿插结构','巨型体块结构','漂浮结构','建筑延伸结构','盒体堆叠结构','参数化结构','龙骨外露结构','机械装甲结构','未来科技结构','骨骼结构','隧道式入口','深渊感入口','舞台感门头','剧场式门头','太空舱结构','集装箱改造结构','洞口型结构','巨型框景结构'] }
+];
+const materialGroups = [
+    { cat:'🔩金属', items:['不锈钢','黑钛金','铝塑板','铝单板','镀锌板','铜板'] },
+    { cat:'🪵木质', items:['防腐木','木饰面','原木板','碳化木','竹木'] },
+    { cat:'🪨石材', items:['岩板','大理石','微水泥','花岗岩','水磨石'] },
+    { cat:'🪟玻璃', items:['长虹玻璃','艺术玻璃','钢化玻璃','夹胶玻璃','磨砂玻璃'] },
+    { cat:'📺数字', items:['LED屏','全息屏','动态广告屏','透明屏','互动屏幕'] },
+    { cat:'🎭特殊', items:['格栅','冲孔板','霓虹灯','艺术装置','透光膜','3D打印造型'] }
+];
+const fontMaterialGroups = [
+    { cat:'金属', items:['不锈钢字','钛金字','镀锌铁皮字','铝板字','铝型材字','黄铜字','紫铜字'] },
+    { cat:'亚克力', items:['亚克力实心字','亚克力发光字','亚克力背光字','亚克力烤漆字'] },
+    { cat:'发光专用', items:['树脂发光字','迷你发光字','无边框发光字','冲孔外露灯字'] },
+    { cat:'PVC', items:['PVC雪弗板实心字','PVC烤漆字'] },
+    { cat:'木质', items:['实木字','防腐木字','密度板雕刻字'] },
+    { cat:'特殊', items:['水晶字','玻璃钢字','霓虹灯字','泡沫字'] }
+];
+const fontList = ['毛笔楷书','毛笔行书','毛笔草书','毛笔隶书','毛笔篆书','魏碑书法','瘦金体','柳体','欧体','颜体','赵体','王羲之行书','米芾书法','苏轼书法','于右任草书','启功体','田英章楷书','卢中南楷书','汉仪尚巍手书','汉仪劲楷','汉仪大宋','方正榜书','方正魏碑','方正隶书','方正古隶','方正北魏楷书','叶根友毛笔体','叶根友刀锋体','叶根友疾风体','禹卫书法体','文鼎古印体','思源黑体','阿里巴巴普惠体','HarmonyOS Sans','OPPO Sans','小米MiSans','方正兰亭黑','方正悠黑','方正正黑','汉仪旗黑','汉仪大黑','造字工房力黑','优设标题黑','思源黑体 Light','兰亭纤黑','汉仪细黑','造字工房悦黑','DIN','Helvetica','Arial Black','Gotham','Montserrat','Bebas Neue','Proxima Nova','Avenir Next','Didot','Bodoni','Garamond','Baskerville','Trajan Pro','Optima','Times New Roman','DIN 1451','Eurostile','Bank Gothic','Microgramma','Orbitron','Exo','Rajdhani','汉仪喵魂体','汉仪小麦体','汉仪糖糖体','仓耳今楷','造字工房元黑','Futura','汉仪乐喵体','汉仪小丸子体','汉仪夏日体','方正卡通体','锐字真言体','锐字洪荒体','庞门正道标题体','仓耳渔阳体','汉仪霸王体','思源宋体','方正书宋','汉仪雅酷黑','汉仪中宋','汉仪跳跳体','汉仪海洋体','方正细圆体'];
+const colorPalette = [
+    { cat:'纯色系·白', swatches:['#ffffff'], name:'纯白' },{ cat:'纯色系·白', swatches:['#fdf5e6'], name:'暖白' },{ cat:'纯色系·白', swatches:['#faf0e6'], name:'米白' },{ cat:'纯色系·白', swatches:['#fff5ee'], name:'奶白' },{ cat:'纯色系·白', swatches:['#fffff0'], name:'象牙白' },{ cat:'纯色系·白', swatches:['#fff0f5'], name:'珍珠白' },{ cat:'纯色系·白', swatches:['#f8f8ff'], name:'冷白' },{ cat:'纯色系·白', swatches:['#f5f5f5'], name:'月光白' },{ cat:'纯色系·白', swatches:['#f0f0f0'], name:'雾白' },{ cat:'纯色系·白', swatches:['#e8e8e8'], name:'高级灰白' },
+    { cat:'纯色系·黑', swatches:['#000000'], name:'纯黑' },{ cat:'纯色系·黑', swatches:['#1a1a1a'], name:'哑黑' },{ cat:'纯色系·黑', swatches:['#2d2d2d'], name:'炭黑' },{ cat:'纯色系·黑', swatches:['#0a0a0a'], name:'曜石黑' },{ cat:'纯色系·黑', swatches:['#1c1c1c'], name:'钢琴黑' },{ cat:'纯色系·黑', swatches:['#2b2b2b'], name:'磨砂黑' },{ cat:'纯色系·黑', swatches:['#121212'], name:'星空黑' },{ cat:'纯色系·黑', swatches:['#1e1e1e'], name:'石墨黑' },{ cat:'纯色系·黑', swatches:['#0d0d0d'], name:'黑金黑' },{ cat:'纯色系·黑', swatches:['#111111'], name:'深空黑' },
+    { cat:'黑金系', swatches:['#000000','#ffd700'], name:'黑+金' },{ cat:'黑金系', swatches:['#2d2d2d','#cfb53b'], name:'哑黑+拉丝金' },{ cat:'黑金系', swatches:['#1a1a1a','#c8a96e'], name:'深黑+香槟金' },{ cat:'黑金系', swatches:['#2d2d2d','#b87333'], name:'炭黑+古铜金' },{ cat:'黑金系', swatches:['#000000','#ffd700'], name:'黑+镜面金' },{ cat:'黑金系', swatches:['#0a0a0a','#daa520'], name:'曜石黑+土豪金' },{ cat:'黑金系', swatches:['#111111','#b8860b'], name:'深空黑+暗金' },
+    { cat:'白金系', swatches:['#ffffff','#ffd700'], name:'白+金' },{ cat:'白金系', swatches:['#fdf5e6','#c8a96e'], name:'奶白+香槟金' },{ cat:'白金系', swatches:['#faf0e6','#b76e79'], name:'米白+玫瑰金' },{ cat:'白金系', swatches:['#fffff0','#d4af37'], name:'象牙白+浅金' },{ cat:'白金系', swatches:['#fff0f5','#ffd700'], name:'珍珠白+镜面金' },
+    { cat:'奶油系', swatches:['#fdf5e6','#c4a882'], name:'奶白+奶咖' },{ cat:'奶油系', swatches:['#fff8dc','#d2b48c'], name:'奶黄+奶棕' },{ cat:'奶油系', swatches:['#faf0e6','#8b5a2b'], name:'米白+原木色' },{ cat:'奶油系', swatches:['#fdf5e6','#c8a96e'], name:'奶油白+浅金' },
+    { cat:'多巴胺', swatches:['#ff0000','#ffff00','#0000ff'], name:'高饱和红黄蓝' },{ cat:'多巴胺', swatches:['#0000ff','#ff8c00'], name:'蓝橙撞色' },{ cat:'多巴胺', swatches:['#ffff00','#800080'], name:'黄紫撞色' },{ cat:'多巴胺', swatches:['#ff69b4','#00ff00'], name:'粉绿撞色' },{ cat:'多巴胺', swatches:['#ff00ff','#00ffff','#ffff00'], name:'荧光撞色' },
+    { cat:'莫兰迪', swatches:['#b0a4a4','#d3b8b8'], name:'灰粉' },{ cat:'莫兰迪', swatches:['#a3b1a6','#c5d3c3'], name:'灰绿' },{ cat:'莫兰迪', swatches:['#8fa8c0','#b0c4de'], name:'灰蓝' },{ cat:'莫兰迪', swatches:['#c4a4d4','#dac0e8'], name:'雾紫' },{ cat:'莫兰迪', swatches:['#d3c1b0','#e5d5c5'], name:'奶灰' },{ cat:'莫兰迪', swatches:['#c48b7b','#d9a99a'], name:'豆沙色' },
+    { cat:'国潮', swatches:['#c40000','#ffd700'], name:'中国红+金' },{ cat:'国潮', swatches:['#1a1a1a','#c40000'], name:'墨黑+红' },{ cat:'国潮', swatches:['#5c4033','#ffd700'], name:'深木色+金' },{ cat:'国潮', swatches:['#9b1b30','#2e5d3a'], name:'朱红+墨绿' },{ cat:'国潮', swatches:['#004b87','#ffffff'], name:'青花蓝+白' },
+    { cat:'赛博朋克', swatches:['#800080','#0000ff'], name:'紫+蓝' },{ cat:'赛博朋克', swatches:['#00ffff','#ff00ff'], name:'荧光蓝+粉' },{ cat:'赛博朋克', swatches:['#ff00ff','#000000'], name:'电光紫+黑' },{ cat:'赛博朋克', swatches:['#00ffff','#4b0082'], name:'霓虹蓝+深紫' },{ cat:'赛博朋克', swatches:['#00ff00','#000000'], name:'酸性绿+黑' }
+];
+
+function renderButtons(containerId, groups) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    container.innerHTML = '';
+    groups.forEach(group => {
+        if (group.cat) {
+            const label = document.createElement('div');
+            label.className = 'industry-label';
+            label.textContent = group.cat;
+            container.appendChild(label);
+        }
+        const wrap = document.createElement('div');
+        wrap.className = 'sub-btn-group';
+        group.items.forEach(item => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.setAttribute('data-value', item);
+            btn.textContent = item;
+            wrap.appendChild(btn);
+        });
+        container.appendChild(wrap);
+    });
+}
+
+function renderColor() {
+    const container = document.getElementById('colorContainer');
+    if (!container) return;
+    let currentCat = '';
+    colorPalette.forEach(color => {
+        if (color.cat !== currentCat) {
+            const label = document.createElement('div');
+            label.className = 'industry-label';
+            label.style.marginTop = '6px';
+            label.textContent = color.cat;
+            container.appendChild(label);
+            currentCat = color.cat;
+        }
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.setAttribute('data-value', color.name);
+        btn.setAttribute('data-parent', color.cat);
+        let swatch = '';
+        color.swatches.forEach(hex => { swatch += `<span style="display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:2px;vertical-align:middle;background:${hex};box-shadow:0 0 0 1px rgba(0,0,0,0.3)"></span>`; });
+        btn.innerHTML = swatch + ' ' + color.name;
+        container.appendChild(btn);
+    });
+}
+
+const system = { 场景: ['高端购物中心一层','临街独立商铺','核心商圈步行街','社区底商业态','百货商场一层','艺术园区体验店','交通枢纽快闪店','地下商业街入口'] };
+const basePerspective = ['必须100%正面平视拍摄','镜头与门头立面完全垂直','禁止侧拍/斜拍/45度视角','禁止透视变形','建筑左右完全对称构图','商业街真实立面视角','行人视角高度拍摄'];
+const layoutDesc = {
+    '单开间门头':'单开间铺面，宽度较窄，竖向比例高，精致紧凑','双开间门头':'双开间铺面，宽度适中，左右对称均衡','三开间门头':'三开间铺面，宽度较宽，横向延展大气','横向超宽':'横向超宽大幅面，弱化竖向分割，水平延伸感强，广角平视，比例16:9','竖向':'竖向延伸，强调垂直视觉，挺拔高耸，比例9:16','多层':'多层叠加结构，层次丰富，前后景深，立体感强','叠加':'叠加式造型，多种材质/形状上下或前后叠加',
+    '单门头布局':'单门头独立布局，聚焦单一入口，简洁明了','双门头布局':'双门头对称布局，左右均衡，适合较宽铺面','三门头布局':'三门头并列布局，气势宏大，适合大型商业','转角门头布局':'转角位置门头，双面展示，视野开阔','L型门头布局':'L型转角门头，两面延展，空间利用率高','U型门头布局':'U型包围式门头，三面环绕，沉浸感强','弧形门头布局':'弧形曲线门头，流畅优雅，视觉柔和','圆弧门头布局':'圆弧形门头，圆润大气，现代感强','包柱门头布局':'包柱式门头，巧妙利用结构柱，一体化设计','独立门楼布局':'独立门楼式布局，气势恢宏，品牌形象突出','商场档口布局':'商场内部档口布局，紧凑实用，吸引客流','商业街门头布局':'商业街沿街门头，融入街景，连续性强','集装箱门头布局':'集装箱改造门头，工业风格，个性十足','文旅街区门头布局':'文旅街区特色门头，文化氛围浓厚，打卡属性强','景区门头布局':'景区入口门头，自然融合，引导性强','社区底商门头布局':'社区底商门头，亲民温馨，服务周边','写字楼底商布局':'写字楼底商门头，商务简洁，高端大气','沿街商铺布局':'沿街独立商铺门头，展示面宽，昭示性强','综合体门头布局':'商业综合体门头，多元化设计，品牌统一','超宽门头布局':'超宽幅面门头，横向延展，视觉冲击力强，比例16:9','超高门头布局':'超高纵向门头，挺拔高耸，适合窄面宽铺面，比例9:16'
+};
+
+function initMultiSelect(id) { const el = document.getElementById(id); if (!el) return; el.addEventListener('click', e => { const btn = e.target.closest('.option-btn'); if (!btn) return; btn.classList.toggle('selected'); }); }
+function initSingleSelect(id) { const el = document.getElementById(id); if (!el) return; el.addEventListener('click', e => { const btn = e.target.closest('.option-btn'); if (!btn) return; el.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected')); btn.classList.add('selected'); }); }
+function getSelectedValues(id) { const el = document.getElementById(id); const selected = el ? el.querySelectorAll('.option-btn.selected') : []; const values = [], parents = new Set(); selected.forEach(b => { values.push(b.getAttribute('data-value')); if(b.dataset.parent) parents.add(b.dataset.parent); }); return { values, parents: Array.from(parents) }; }
+function getSelected(id) { const el = document.getElementById(id); const sel = el ? el.querySelector('.option-btn.selected') : null; return sel ? sel.getAttribute('data-value') : ''; }
+
+function shuffleArray(arr) { const a = [...arr]; for (let i = a.length-1; i>0; i--) { const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; }
+
+function buildPrompt(brand, subtitle, indStr, styStr, shpStr, matInfo, fntStr, fontStr, clrStr, layout, layer, time, district, other) {
+    let p = `【面馆·门头设计】\n`;
+    if (brand) p += `\n品牌：${brand}`;
+    if (subtitle) p += `\n副标题：${subtitle}（严格比例：字号为品牌名称的1/2，位于品牌名称正下方）`;
+    if (indStr) p += `\n面馆品类：${indStr}`;
+    if (styStr) p += `\n风格：${styStr}`;
+    if (shpStr) p += `\n异形门头：${shpStr}`;
+    const scene = district === '不限' ? system.场景[Math.floor(Math.random()*system.场景.length)] : district;
+    p += `\n场景：${scene}`;
+    if (matInfo.values.length) { p += `\n材质系统：${matInfo.parents.join('·')}`; p += `\n材质组合：${matInfo.values.join(' + ')}`; }
+    if (fntStr) p += `\n招牌文字材质：${fntStr}`;
+    if (fontStr) p += `\n门头字体：${fontStr}`;
+    if (clrStr) p += `\n颜色：${clrStr}`;
+    if (layout) { p += `\n布局：${layout}`; if (layoutDesc[layout]) p += `\n布局说明：${layoutDesc[layout]}`; }
+    if (layer) p += `\n层数：${layer}`;
+    if (time) { p += `\n时间：${time}`; if (time==='白天') p += `\n光照：自然光照明，通透日景效果`; else p += `\n光照：夜景灯光效果，发光字/灯箱突出`; }
+    if (other) p += `\n\n💬 其他需求：\n${other}`;
+    let persp = [...basePerspective]; if (layout && layoutDesc[layout]) persp.push(layoutDesc[layout]); persp = shuffleArray(persp);
+    p += `\n\n🔒 视角与构图：\n${persp.join('，')}`;
+    p += `\n\n🎯 核心要求：\n完全正立面展示，面馆商业街实体门头，可落地施工，5秒远距离识别，凸显面馆餐饮氛围`;
+    return p;
+}
+
+function generate20(params) { const set = new Set(); const res = []; let safety = 0; while (res.length < 20 && safety < 800) { const pr = buildPrompt(...params); if (!set.has(pr)) { set.add(pr); res.push(pr); } safety++; } return res; }
+
+function generatePrompts() {
+    const brand = document.getElementById('brandInput').value.trim(); if (!brand) { alert('请输入面馆品牌名称'); return; }
+    const subtitle = document.getElementById('subtitleInput').value.trim();
+    const other = document.getElementById('otherInput').value.trim();
+    const district = document.getElementById('districtSelect').value;
+    const iBtns = document.querySelectorAll('#industryContainer .option-btn.selected'); const iItems = Array.from(iBtns).map(b => `${b.dataset.parent}·${b.dataset.value}`); const iStr = iItems.join(', ');
+    const sBtns = document.querySelectorAll('#styleAccordion .accordion-content .option-btn.selected');
+    const sStr = Array.from(sBtns).map(b => b.dataset.value).join(', ');
+    const hBtns = document.querySelectorAll('#shapeContainer .option-btn.selected'); const hStr = Array.from(hBtns).map(b => `${b.dataset.parent}·${b.dataset.value}`).join(', ');
+    const matInfo = getSelectedValues('materialContainer');
+    const fBtns = document.querySelectorAll('#fontMaterialContainer .option-btn.selected'); const fStr = Array.from(fBtns).map(b => b.dataset.value).join(', ');
+    const fontBtns = document.querySelectorAll('#fontContainer .option-btn.selected'); const fontStr = Array.from(fontBtns).map(b => b.dataset.value).join(', ');
+    const cBtns = document.querySelectorAll('#colorContainer .option-btn.selected'); const cStr = Array.from(cBtns).map(b => b.dataset.value).join(', ');
+    const layout = getSelected('layoutGroup'); const layer = getSelected('layerGroup'); const time = getSelected('timeGroup');
+    const params = [brand, subtitle, iStr, sStr, hStr, matInfo, fStr, fontStr, cStr, layout, layer, time, district, other];
+    const btn = document.getElementById('generateBtn'); btn.disabled = true; btn.textContent = '⏳ 生成中...';
+    document.getElementById('resultsGrid').innerHTML = '<div class="empty-state">⏳ 正在生成20组不重复提示词...</div>';
+    setTimeout(() => {
+        try {
+            const prompts = generate20(params); window.DATA = prompts;
+            const grid = document.getElementById('resultsGrid'); grid.innerHTML = '';
+            prompts.forEach((txt, idx) => {
+                const card = document.createElement('div'); card.className = 'card'; let badges = '';
+                if (iStr) badges += `<span class="card-badge">${iStr}</span>`;
+                if (matInfo.values.length) badges += `<span class="card-badge green">${matInfo.values.join('+')}</span>`;
+                if (sStr) badges += `<span class="card-badge">${sStr}</span>`;
+                if (hStr) badges += `<span class="card-badge">🎭${hStr}</span>`;
+                if (layout) badges += `<span class="card-badge">${layout}</span>`;
+                if (layer) badges += `<span class="card-badge">${layer}</span>`;
+                if (time) badges += `<span class="card-badge">${time}</span>`;
+                if (cStr) badges += `<span class="card-badge">${cStr}</span>`;
+                if (fontStr) badges += `<span class="card-badge">🔠${fontStr}</span>`;
+                card.innerHTML = `<div class="card-header"><div class="card-number">${idx+1}</div>${badges}</div><div class="prompt-text">${txt}</div><button class="copy-btn" data-index="${idx}">📋复制</button>`;
+                grid.appendChild(card);
+            });
+            document.querySelectorAll('.copy-btn').forEach(b => { b.addEventListener('click', function() { const i = parseInt(this.getAttribute('data-index')); const t = window.DATA[i]; if (navigator.clipboard?.writeText) { navigator.clipboard.writeText(t).then(() => { this.textContent='✓已复制'; this.classList.add('copied'); setTimeout(()=>{this.textContent='📋复制';this.classList.remove('copied')},1500) }).catch(()=>fallbackCopy(this,t)) } else fallbackCopy(this,t) }) });
+            document.getElementById('statsBadge').textContent = `✅20组 | ${brand}`;
+        } catch(e) { console.error(e); document.getElementById('resultsGrid').innerHTML = '<div class="empty-state">❌生成失败，请重试</div>'; }
+        finally { btn.disabled = false; btn.textContent = '⚡ 生成20组结构化提示词'; }
+    }, 80);
+}
+
+function fallbackCopy(btn, text) { const ta = document.createElement('textarea'); ta.value = text; ta.style.position='fixed';ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy')}catch(e){} document.body.removeChild(ta); btn.textContent='✓已复制'; btn.classList.add('copied'); setTimeout(()=>{btn.textContent='📋复制';btn.classList.remove('copied')},1500); }
+
+// ========== 初始化 ==========
+renderNoodleIndustry();       // 仅面馆品类
+renderStyleAccordion();
+renderButtons('shapeContainer', shapeGroups);
+renderButtons('materialContainer', materialGroups);
+renderButtons('fontMaterialContainer', fontMaterialGroups);
+renderButtons('fontContainer', [{ items: fontList }]);
+renderColor();
+
+// 多选绑定
+initMultiSelect('industryContainer');
+document.getElementById('styleAccordion').addEventListener('click', e => {
+    const btn = e.target.closest('.option-btn');
+    if (!btn) return;
+    btn.classList.toggle('selected');
+});
+initMultiSelect('shapeContainer');
+initMultiSelect('materialContainer');
+initMultiSelect('fontMaterialContainer');
+initMultiSelect('fontContainer');
+initMultiSelect('colorContainer');
+initSingleSelect('layoutGroup');
+initSingleSelect('layerGroup');
+initSingleSelect('timeGroup');
+document.getElementById('generateBtn').addEventListener('click', generatePrompts);
+})();
+</script>
+</body>
+</html>
